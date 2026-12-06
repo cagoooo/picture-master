@@ -1346,3 +1346,36 @@ body::before{
   .login-gate-msg{flex:0 0 auto}
   .btn-login-gate,.btn-logout-gate{width:100%}
 }
+
+/* ===== 技能下載入口（v0.8.0：給老師一根釣竿）===== */
+.statusbar .right a.skill-link{color:var(--chalk-yellow);border-bottom-color:rgba(246,197,96,.5);font-weight:700}
+.statusbar .right a.skill-link:hover{color:#ffe09a}
+.skill-cta{
+  margin-top:22px;display:inline-flex;align-items:center;gap:14px;max-width:min(760px,100%);
+  padding:14px 18px;border:2px dashed rgba(246,197,96,.6);border-radius:14px;
+  background:rgba(246,197,96,.08);color:var(--chalk-white);text-decoration:none;
+  transition:background .2s,transform .2s;
+}
+.skill-cta:hover{background:rgba(246,197,96,.16);transform:translateY(-2px)}
+.skill-cta-ic{font-size:30px;line-height:1}
+.skill-cta-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.skill-cta-text b{color:var(--chalk-yellow);font-family:var(--font-serif);font-size:17px}
+.skill-cta-text small{color:#cfcab0;font-size:14px;line-height:1.5}
+.skill-cta-go{flex:0 0 auto;font-weight:700;color:#2a1a0c;background:var(--chalk-yellow);border-radius:999px;padding:6px 14px;font-size:14px}
+.quota-skill-tip{
+  display:block;margin-top:14px;padding:12px 14px;border-radius:6px;
+  border:1px dashed rgba(246,197,96,.7);background:rgba(246,197,96,.1);
+  color:var(--chalk-white);text-decoration:none;font-size:15px;line-height:1.6;
+}
+.quota-skill-tip b{color:var(--chalk-yellow)}
+.quota-skill-tip:hover{background:rgba(246,197,96,.18)}
+.about-strip li a{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.statusbar .right a.skill-link{white-space:nowrap}
+@media (max-width:680px){
+  /* 手機狀態列放不下：快捷鍵與 GitHub 收起來，保留技能入口 */
+  .statusbar .right #kbd-hint,.statusbar .right a[href*="github.com"]{display:none}
+  .skill-cta{flex-wrap:wrap;gap:10px}
+  .skill-cta-text{flex:1 1 200px}
+  .skill-cta-go{width:100%;text-align:center}
+}
+@media print{.skill-cta,.quota-skill-tip{display:none!important}}

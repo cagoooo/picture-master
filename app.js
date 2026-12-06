@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const VERSION = 'v0.7.1';
+  const VERSION = 'v0.8.0';
   const DAILY_QUOTA = 3;
 
   // 模組級狀態 — 放最上面避免 TDZ（refreshPrompt / refreshQuotaUI 等在 init
@@ -738,6 +738,8 @@
         : outOfQuota
           ? '今天的 3 次已用完 · 明天再來'
           : '生成一張線稿';
+    const tip = $('quota-skill-tip');
+    if (tip) tip.style.display = (outOfQuota && !needLogin) ? '' : 'none';
   }
 
   function showError(msg) {
