@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const VERSION = 'v0.8.0';
+  const VERSION = 'v0.8.1';
   const DAILY_QUOTA = 3;
 
   // 模組級狀態 — 放最上面避免 TDZ（refreshPrompt / refreshQuotaUI 等在 init
