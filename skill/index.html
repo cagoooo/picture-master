@@ -21,8 +21,8 @@
   <style>
     *,*::before,*::after{box-sizing:border-box}
     html{scroll-behavior:smooth}
-    body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;color:#1f1c14;background:#f4efe2;line-height:1.75;font-size:clamp(16px,1.05vw + 8px,18px)}
-    :root{--board:#2b3a35;--board-deep:#1f2a26;--chalk:#f0ebd8;--chalk-soft:#cfcab0;--yellow:#f6c560;--red:#e07c5e;--blue:#9cc4d8;--paper:#fff;--line:#d8cfb8;--muted:#6f685a;--wood:#5a3a1f;--maxw:min(1560px,94vw)}
+    body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;color:#1f1c14;background:#f4efe2;line-height:1.75;font-size:clamp(16px,.6vw + 10px,21.5px)}
+    :root{--board:#2b3a35;--board-deep:#1f2a26;--chalk:#f0ebd8;--chalk-soft:#cfcab0;--yellow:#f6c560;--red:#e07c5e;--blue:#9cc4d8;--paper:#fff;--line:#d8cfb8;--muted:#6f685a;--wood:#5a3a1f;--maxw:min(1760px,94vw)}
     a{color:inherit}
     .wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(16px,3vw,40px)}
 
@@ -37,8 +37,8 @@
     /* Hero 黑板 */
     .hero{background:radial-gradient(ellipse at 20% 0%,#36483f 0%,var(--board) 55%,var(--board-deep) 100%);color:var(--chalk);border-bottom:10px solid var(--wood)}
     .hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding-top:clamp(36px,6vw,72px);padding-bottom:clamp(36px,6vw,72px)}
-    .kicker{font-family:"JetBrains Mono",monospace;font-size:.78em;letter-spacing:.12em;color:var(--yellow);text-transform:uppercase}
-    .hero h1{font-family:"Noto Serif TC",serif;font-size:clamp(30px,4.2vw,54px);line-height:1.25;margin:.3em 0 .4em}
+    .kicker{font-family:"JetBrains Mono",monospace;font-size:.84em;letter-spacing:.12em;color:var(--yellow);text-transform:uppercase}
+    .hero h1{font-family:"Noto Serif TC",serif;font-size:clamp(30px,4.3vw,82px);line-height:1.25;margin:.3em 0 .4em}
     .hero h1 em{font-style:normal;color:var(--yellow);border-bottom:4px solid var(--red)}
     .hero p.lede{font-size:1.08em;color:var(--chalk-soft);margin:0 0 1.2em}
     .hero .cta{display:flex;gap:12px;flex-wrap:wrap}
@@ -57,7 +57,7 @@
     .fishcard small{display:block;color:var(--chalk-soft);font-size:.9em}
 
     section{padding:clamp(40px,6vw,72px) 0}
-    h2.sec{font-family:"Noto Serif TC",serif;font-size:clamp(24px,2.6vw,34px);margin:0 0 .3em}
+    h2.sec{font-family:"Noto Serif TC",serif;font-size:clamp(24px,2.5vw,48px);margin:0 0 .3em}
     p.sec-lede{color:var(--muted);margin:0 0 1.6em;max-width:60em}
 
     /* 三步驟 */
@@ -68,13 +68,13 @@
     .step p{margin:0;color:#3d382d}
     .step .btn{align-self:flex-start;margin-top:auto}
     .step .btn-dark{background:var(--board);color:var(--chalk);box-shadow:0 5px 0 var(--board-deep)}
-    .step .note{font-size:.88em;color:var(--muted)}
+    .step .note{font-size:.92em;color:var(--muted)}
     .step ol{margin:0;padding-left:1.3em}
     .step.flash{animation:flash 1.4s ease}
     @keyframes flash{0%,100%{box-shadow:0 4px 0 var(--line)}30%{box-shadow:0 0 0 6px var(--yellow)}}
 
     /* 範例提示 */
-    .prompts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .prompts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,1.4vw,24px)}
     .prompt{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--yellow);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
     .prompt .tag{font-size:.82em;font-weight:700;color:var(--wood)}
     .prompt q{quotes:none;font-size:1.02em}
@@ -94,13 +94,13 @@
     .agent{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
     .agent h3{margin:0 0 8px;font-size:1.1em}
     .agent p{margin:0;color:#3d382d;font-size:.95em}
-    code{font-family:"JetBrains Mono",monospace;font-size:.86em;background:#f1ead8;padding:1px 6px;border-radius:6px;word-break:break-all}
+    code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:#f1ead8;padding:1px 6px;border-radius:6px;word-break:break-all}
 
     /* 預覽 */
     .preview{background:var(--board-deep);border-radius:18px;overflow:hidden;border:6px solid var(--wood)}
     .preview .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;background:var(--board);color:var(--chalk);font-family:"JetBrains Mono",monospace;font-size:.85em}
     .preview .bar .act{display:flex;gap:8px;flex-wrap:wrap}
-    .preview pre{margin:0;padding:18px 20px;max-height:460px;overflow:auto;color:var(--chalk);font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:.82em;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+    .preview pre{margin:0;padding:18px 20px;max-height:min(62vh,640px);overflow:auto;color:var(--chalk);font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:.82em;line-height:1.65;white-space:pre-wrap;word-break:break-word}
 
     /* FAQ */
     .faq details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 18px;margin-bottom:12px}
@@ -136,6 +136,22 @@
     .site-credit__author:hover{color:var(--red)}
     .version-tag{background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-family:"JetBrains Mono",monospace;font-size:.85em}
 
+    /* 電腦端善用寬度（v0.8.2）：卡片更大、範例四欄、說明卡更醒目 */
+    @media (min-width:1400px){
+      .prompts{grid-template-columns:repeat(4,minmax(0,1fr))}
+      .step{padding:30px 30px 28px}
+      .step .num{width:56px;height:56px;font-size:1.4em}
+      .step h3{font-size:1.35em}
+      .agent{padding:26px}
+      .agent h3{font-size:1.2em}
+      .fishcard{padding:30px 32px}
+      .fishcard h3{font-size:2em}
+      .fishcard .ic{font-size:2em}
+      .compare th,.compare td{padding:18px 24px}
+      .hero .wrap{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+      .btn{padding:16px 30px;font-size:1.06em}
+      .chip{font-size:.92em;padding:8px 16px}
+    }
     @media (max-width:1000px){
       .hero .wrap{grid-template-columns:minmax(0,1fr)}
       .steps,.agents{grid-template-columns:minmax(0,1fr)}
@@ -171,7 +187,7 @@
     <div class="wrap">
       <div>
         <div class="kicker">Gemini Skills · SKILL.md · 給老師的釣竿</div>
-        <h1>每天 3 次不夠用？<br>把<em>整套配圖流程</em>帶回家。</h1>
+        <h1>每天 3 次不夠用？<br>把<em>整套配圖流程</em><span style="white-space:nowrap">帶回家。</span></h1>
         <p class="lede">
           網站幫你畫圖，是直接<b>給你一條魚</b>。這一頁把網站背後的完整做法——四個欄位、五種風格、
           提示詞組法、中文字防錯、批次配圖、五十多個節慶範例——打包成一份 <b>SKILL.md 技能檔</b>，
@@ -359,7 +375,7 @@
       <p class="site-credit">Made with <span class="site-credit__heart" aria-label="愛心">❤️</span> by
         <a href="https://cagoooo.github.io/Akai/" target="_blank" rel="noopener noreferrer" class="site-credit__author">阿凱老師</a>
         <span class="footer-school"><span class="footer-dot" aria-hidden="true">・</span>桃園市龍潭區石門國民小學</span></p>
-      <p class="version-tag">v0.8.1</p>
+      <p class="version-tag">v0.8.2</p>
     </div>
   </footer>
 
