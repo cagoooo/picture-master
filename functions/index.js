@@ -31,10 +31,19 @@ const { initializeApp } = require('firebase-admin/app');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const { getAuth } = require('firebase-admin/auth');
 const crypto = require('node:crypto');
+const {
+  GEMINI_SKILL_SHARE_URL,
+  POOL_EXHAUSTED_CODE,
+  DAILY_LIMIT_CODE,
+  poolExhaustedMessage,
+  dailyLimitMessage,
+  createQuotaPool,
+} = require('./quota-pool');
 
 initializeApp();
 const db = getFirestore();
 const adminAuth = getAuth();
+const quotaPool = createQuotaPool(db);
 
 setGlobalOptions({
   region: 'us-central1',
@@ -83,7 +92,15 @@ async function geminiGenerateOne(apiKey, model, prompt) {
     err.safety = true;
     throw err;
   }
-  return `data:${img.inlineData.mimeType || 'image/jpeg'};base64,${img.inlineData.data}`;
+  const um = j.usageMetadata || {};
+  return {
+    dataUri: `data:${img.inlineData.mimeType || 'image/jpeg'};base64,${img.inlineData.data}`,
+    usage: {
+      inputTokens: Number(um.promptTokenCount) || 0,
+      outputTokens: Number(um.candidatesTokenCount) || 0,
+      thoughtsTokens: Number(um.thoughtsTokenCount) || 0,
+    },
+  };
 }
 
 // 生 n 張：同一模型並行呼叫
@@ -93,8 +110,19 @@ async function geminiGenerate(apiKey, prompt, n) {
     const settled = await Promise.allSettled(
       Array.from({ length: n }, () => geminiGenerateOne(apiKey, model, prompt))
     );
-    const images = settled.filter((s) => s.status === 'fulfilled').map((s) => s.value);
-    if (images.length) return { images, model };
+    const fulfilled = settled.filter((s) => s.status === 'fulfilled').map((s) => s.value);
+    if (fulfilled.length) {
+      const usage = fulfilled.reduce(
+        (acc, item) => ({
+          inputTokens: acc.inputTokens + (item.usage?.inputTokens || 0),
+          outputTokens: acc.outputTokens + (item.usage?.outputTokens || 0),
+          thoughtsTokens: acc.thoughtsTokens + (item.usage?.thoughtsTokens || 0),
+          imageCount: acc.imageCount + 1,
+        }),
+        { inputTokens: 0, outputTokens: 0, thoughtsTokens: 0, imageCount: 0 }
+      );
+      return { images: fulfilled.map((item) => item.dataUri), model, usage };
+    }
     lastErr = settled.find((s) => s.status === 'rejected')?.reason || lastErr;
     console.error('Gemini generate failed', model, lastErr?.status, lastErr?.message);
     if (lastErr?.safety) break;
@@ -240,10 +268,11 @@ async function notifyAdminCard(card) {
 const GOOGLE_CHAT_WEBHOOK_URL = defineSecret('GOOGLE_CHAT_WEBHOOK_URL');
 
 class HttpError extends Error {
-  constructor(status, message, kind) {
+  constructor(status, message, kind, extra = null) {
     super(message);
     this.status = status;
-    this.kind = kind; // 'auth' | 'turnstile' | 'quota' | ...
+    this.kind = kind; // 'auth' | 'pool' | 'turnstile' | 'quota' | ...
+    this.extra = extra;
   }
 }
 
@@ -284,7 +313,10 @@ async function reserveQuota(user, day) {
     const snap = await tx.get(ref);
     const count = snap.exists ? Number(snap.data().count) || 0 : 0;
     if (count >= DAILY_QUOTA) {
-      throw new HttpError(429, `今天的 ${DAILY_QUOTA} 次已用完，明天（台北時間午夜後）再來`, 'quota');
+      throw new HttpError(429, dailyLimitMessage(DAILY_QUOTA), 'quota', {
+        code: DAILY_LIMIT_CODE,
+        skillShareUrl: GEMINI_SKILL_SHARE_URL,
+      });
     }
     tx.set(ref, {
       count: count + 1,
@@ -471,6 +503,15 @@ exports.generateImage = onRequest(
       const allow = await allowBlockedNotify(ipHash);
       if (!allow) {
         // 同 IP 5 分鐘內已通知過，不再洗版
+      } else if (err.kind === 'pool') {
+        await notifyChat({
+          icon: '🛑', title: '本月共用額度池已用完被擋',
+          fields: [
+            { label: '使用者', value: userLabel(user, ip) },
+            { label: '功能', value: feature },
+            { label: '處理', value: '已引導改用一鍵 Gemini 技能（未扣今日次數）' },
+          ],
+        });
       } else if (err.kind === 'quota') {
         await notifyChat({
           icon: '⛔', title: '今日次數已用完被擋',
@@ -491,17 +532,42 @@ exports.generateImage = onRequest(
           ],
         });
       }
-      return res.status(err.status).json({ error: { message: err.message } });
+      return res.status(err.status).json({ error: { message: err.message, ...(err.extra || {}) } });
     };
 
     try {
+      // 0. 公開唯讀查本月共用額度池狀態（免登入，不扣次、不發通知，讓前端開頁即知）
+      if (payload.action === 'pool') {
+        const pool = await quotaPool.getPoolStatus();
+        return res.json({
+          result: {
+            poolExhausted: pool.exhausted,
+            budgetTwd: pool.budgetTwd,
+            resetAt: pool.resetAt,
+            skillShareUrl: pool.skillShareUrl,
+          },
+        });
+      }
+
       // 1. Google 登入（拒絕匿名）
       user = await requireGoogleUser(req);
 
-      // 只查今日剩餘（登入後前端顯示用；不扣次、不發通知）
+      // 只查今日剩餘 + 本月共用額度池狀態（登入後前端顯示用；不扣次、不發通知）
       if (payload.action === 'quota') {
-        const left = await readRemaining(user, today);
-        return res.json({ result: { remaining: left, limit: DAILY_QUOTA } });
+        const [left, pool] = await Promise.all([
+          readRemaining(user, today),
+          quotaPool.getPoolStatus(),
+        ]);
+        return res.json({
+          result: {
+            remaining: left,
+            limit: DAILY_QUOTA,
+            poolExhausted: pool.exhausted,
+            poolBudgetTwd: pool.budgetTwd,
+            poolResetAt: pool.resetAt,
+            skillShareUrl: pool.skillShareUrl,
+          },
+        });
       }
 
       if (!prompt || typeof prompt !== 'string') {
@@ -509,6 +575,17 @@ exports.generateImage = onRequest(
       }
       if (prompt.length > 3000) {
         return res.status(400).json({ error: { message: 'prompt 長度超過 3000 字' } });
+      }
+
+      // 1.5 本月共用額度池（放在 Turnstile 與每日扣次之前：池子空了不扣老師今天的次數）
+      const poolStatus = await quotaPool.getPoolStatus();
+      if (!poolStatus.allowed) {
+        throw new HttpError(429, poolExhaustedMessage(poolStatus.budgetTwd), 'pool', {
+          code: POOL_EXHAUSTED_CODE,
+          skillShareUrl: poolStatus.skillShareUrl,
+          resetAt: poolStatus.resetAt,
+          budgetTwd: poolStatus.budgetTwd,
+        });
       }
 
       // 2. Turnstile（登入之後、扣次之前）
@@ -556,11 +633,13 @@ exports.generateImage = onRequest(
 
       let images = [];
       let usedModel = IMAGE_MODELS[0];
+      let genUsage = null;
       let genErr = null;
       try {
         const out = await geminiGenerate(apiKey, prompt, imagesPerCall);
         images = out.images;
         usedModel = out.model;
+        genUsage = out.usage;
       } catch (e) {
         genErr = e;
       }
@@ -616,6 +695,40 @@ exports.generateImage = onRequest(
         return res.status(errStatus === 502 ? 502 : 500).json({ error: { message: userMsg }, remaining });
       }
 
+      // 5. 累加本月共用額度池（務必在 res.json 前 await，避免 Cloud Functions 提早凍結）
+      const poolRec = await quotaPool.recordPoolUsage(
+        genUsage || { imageCount: images.length }
+      );
+      if (poolRec?.notify === 80) {
+        await notifyChat({
+          icon: '⚠️', title: `${APP_NAME} 本月共用額度已達 80%`,
+          fields: [
+            { label: '月份', value: poolRec.month },
+            { label: '累計估算', value: `NT$${poolRec.after.toFixed(2)} / NT$${poolRec.budgetTwd}` },
+            { label: '說明', value: '達 100% 後會自動停開線上生圖並引導改用一鍵 Gemini 技能' },
+          ],
+        });
+      } else if (poolRec?.notify === 100) {
+        await notifyChat({
+          icon: '🛑', title: `${APP_NAME} 本月共用額度已用完`,
+          fields: [
+            { label: '月份', value: poolRec.month },
+            { label: '累計估算', value: `NT$${poolRec.after.toFixed(2)} / NT$${poolRec.budgetTwd}` },
+            { label: '處理', value: '已自動切換為一鍵 Gemini 技能引導，下個月 1 日（台北午夜）恢復' },
+          ],
+        });
+        await notifyAdminCard({
+          status: 'warning',
+          title: '本月共用額度 NT$50 已用完',
+          appName: APP_NAME,
+          fields: [
+            { icon: '📅', label: '月份', value: poolRec.month },
+            { icon: '💰', label: '累計', value: `NT$${poolRec.after.toFixed(2)} / NT$${poolRec.budgetTwd}` },
+            { icon: '🚀', label: '狀態', value: '已自動改引導老師用一鍵 Gemini 技能，下月 1 日自動恢復' },
+          ],
+        });
+      }
+
       logGeneration({
         status: 'success',
         ipHash,
@@ -624,6 +737,7 @@ exports.generateImage = onRequest(
         model: usedModel,
         quality: IMAGE_QUALITY,
         imageCount: images.length,
+        estimatedCostTwd: poolRec ? Number(poolRec.costTwd.toFixed(4)) : null,
         promptLen: prompt.length,
         hasCJK: CJK_RE.test(prompt),
         fieldsFilled: {
@@ -637,7 +751,7 @@ exports.generateImage = onRequest(
         dayKey: today,
       });
 
-      // 成功只發 Google Chat，不推 LINE（LINE 月額度 200 則留給失敗告警）
+      // 成功只發 Google Chat，不推 LINE（LINE 月額度 200 則留給失敗／滿額告警）
       await notifyChat({
         icon: '✅', title: `有人使用了 ${APP_NAME}`,
         fields: [
@@ -645,12 +759,20 @@ exports.generateImage = onRequest(
           { label: '功能', value: feature },
           { label: '標題', value: topic },
           { label: '張數', value: `${images.length} 張` },
+          { label: '本月共用池', value: poolRec ? `NT$${poolRec.after.toFixed(2)} / NT$${poolRec.budgetTwd}` : '—' },
           { label: '耗時', value: elapsedS() },
           { label: '今日剩餘', value: `${remaining} 次` },
         ],
       });
 
-      return res.json({ result: { images, remaining } });
+      return res.json({
+        result: {
+          images,
+          remaining,
+          poolExhausted: !!poolRec?.exhausted,
+          poolBudgetTwd: poolRec?.budgetTwd ?? poolStatus.budgetTwd,
+        },
+      });
     } catch (e) {
       if (e instanceof HttpError) return blocked(e);
       console.error('generateImage uncaught error', e);

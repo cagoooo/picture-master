@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const VERSION = 'v0.9.0';
+  const VERSION = 'v0.10.0';
   const DAILY_QUOTA = 3;
   const GEMINI_SKILL_SHARE_URL = 'https://gemini.google.com/customize/skills/d/1Y6RMi3jWTyYHw7pWmR7FhSbVfiLcJ39B?usp=sharing';
   function safeSkillUrl(url) {
@@ -638,12 +638,22 @@
     });
   });
 
-  // ===== Quota（以後端為準：每位 Google 使用者每天 3 次，台北午夜重置）=====
+  // ===== Quota（以後端為準：每位 Google 使用者每天 3 次 + 每月 NT$50 共用額度池）=====
   // _serverRemaining 由後端回傳；null = 尚未登入或還沒查到
   let _serverRemaining = null;
+  let _poolExhausted = false;
+  let _poolBudgetTwd = 50;
+  let _poolResetAt = null;
   let _authUser = null;   // 目前登入的 Google 使用者（非匿名）
   const LOGIN_GATE_MSG = '🔒 請先用 Google 帳號登入才能使用（每人每天 3 次）';
   const QUOTA_EXHAUSTED_MSG = '今天的 3 次已用完，可點下方「一鍵加入 Gemini 技能」免下載繼續畫，或明天（台北時間午夜後）再來';
+  function getPoolExhaustedMsg() {
+    const b = Math.round(Number(_poolBudgetTwd) || 50);
+    if (b <= 0) {
+      return '線上共用生圖目前暫停開放，請點下方「一鍵加入 Gemini 技能」（免下載免上傳免金鑰），用自己的 Gemini 帳號繼續免費畫！';
+    }
+    return `開發者提供的本月共用生圖額度（NT$${b}）已用完，下個月 1 日（台北時間）會重新開放；現在就能點下方「一鍵加入 Gemini 技能」（免下載免上傳免金鑰）繼續免費畫！`;
+  }
   function isLoggedIn() {
     return !!(_authUser && !_authUser.isAnonymous);
   }
@@ -653,6 +663,12 @@
   }
   function setServerRemaining(n) {
     if (typeof n === 'number' && isFinite(n)) _serverRemaining = Math.max(0, Math.min(DAILY_QUOTA, n));
+    refreshQuotaUI();
+  }
+  function setPoolState(exhausted, budgetTwd, resetAt) {
+    if (typeof exhausted === 'boolean') _poolExhausted = exhausted;
+    if (typeof budgetTwd === 'number' && isFinite(budgetTwd) && budgetTwd >= 0) _poolBudgetTwd = budgetTwd;
+    if (typeof resetAt === 'number' && isFinite(resetAt)) _poolResetAt = resetAt;
     refreshQuotaUI();
   }
   function incQuota() { /* 次數改由後端回傳的 remaining 更新（見 callBackend） */ }
@@ -775,23 +791,41 @@
     if (r.top < 0 || r.bottom > window.innerHeight) bar.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  // 統合 loading 狀態 + 配額判斷 → 按鈕 label / disabled
+  // 統合 loading 狀態 + 共用額度池 + 每日配額判斷 → 按鈕 label / disabled / 引導卡
   function updateGenerateButton() {
     const isLoading = _currentStatus === 'loading';
     const outOfQuota = getQuotaUsed() >= DAILY_QUOTA;
+    const poolOut = !!_poolExhausted;
     const btn = $('btn-generate');
     const lbl = $('btn-generate-label');
     const needLogin = !isLoggedIn() && !IS_LOCAL;
-    btn.disabled = isLoading || (outOfQuota && !needLogin);
+    btn.disabled = isLoading || poolOut || (outOfQuota && !needLogin);
     lbl.textContent = isLoading
       ? '繪製中…'
-      : needLogin
-        ? '🔒 請先登入 Google 才能生成'
-        : outOfQuota
-          ? '今天的 3 次已用完 · 明天再來'
-          : '生成一張線稿';
+      : poolOut
+        ? '本月共用額度已用完 · 請改用下方 Gemini 技能'
+        : needLogin
+          ? '🔒 請先登入 Google 才能生成'
+          : outOfQuota
+            ? '今天的 3 次已用完 · 明天再來'
+            : '生成一張線稿';
     const tip = $('quota-skill-tip');
-    if (tip) tip.style.display = (outOfQuota && !needLogin) ? '' : 'none';
+    const tipMsg = $('quota-skill-tip-msg');
+    if (tip) {
+      const showTip = poolOut || (outOfQuota && !needLogin);
+      tip.style.display = showTip ? '' : 'none';
+      tip.classList.toggle('is-pool-exhausted', poolOut);
+      if (tipMsg) {
+        if (poolOut) {
+          const b = Math.round(Number(_poolBudgetTwd) || 50);
+          tipMsg.innerHTML = b <= 0
+            ? '🛑 線上共用生圖目前暫停開放！直接點下方 <b>一鍵加入 Gemini 技能（免下載、免上傳、免申請金鑰）</b>，10 秒用自己的 Gemini 帳號免費繼續畫！'
+            : `🛑 本月共用生圖額度（<b>NT$${b}</b>）已經用完了，下個月 1 日（台北時間）會重新開放！現在就能點下方 <b>一鍵加入 Gemini 技能（免下載、免上傳、免申請金鑰）</b>，用自己的帳號繼續免費畫！`;
+        } else {
+          tipMsg.innerHTML = '🎣 今天的 3 次用完了？<b>一鍵加入 Gemini 技能（免下載免上傳）</b>，用自己的帳號馬上繼續畫！';
+        }
+      }
+    }
   }
 
   function showError(msg) {
@@ -1332,6 +1366,14 @@
     const remain = Math.max(0, DAILY_QUOTA - getQuotaUsed());
     const need = _batchRows.length;
     const warn = $('batch-warn');
+    if (_poolExhausted) {
+      warn.style.display = '';
+      warn.style.background = '#fef3c7';
+      warn.style.color = '#92400e';
+      warn.style.borderColor = '#fde68a';
+      warn.innerHTML = `🛑 ${getPoolExhaustedMsg()}`;
+      return;
+    }
     if (need > remain) {
       warn.style.display = '';
       warn.innerHTML = `⚠ 今日剩 <b>${remain} 次</b>，CSV 有 <b>${need} 行</b> → 只能跑前 <b>${remain}</b> 行，超出的會被擋下（每人每天 3 次）。`;
@@ -1386,6 +1428,10 @@
       return;
     }
 
+    if (_poolExhausted) {
+      showError(getPoolExhaustedMsg());
+      return;
+    }
     if (!isLoggedIn() && !IS_LOCAL) {
       showError(LOGIN_GATE_MSG);
       return;
@@ -1533,7 +1579,26 @@
     if (go) go.addEventListener('click', doLogout);
   }
 
-  // 登入後向後端查今日剩餘次數（不扣次）
+  // 開頁先查本月共用額度池狀態（免登入，不扣次）
+  async function fetchPoolStatus() {
+    if (IS_LOCAL || !CFG.BACKEND_URL) return;
+    try {
+      const res = await fetch(CFG.BACKEND_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: { action: 'pool' } }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (res.ok && j?.result) {
+        setPoolState(j.result.poolExhausted, j.result.budgetTwd, j.result.resetAt);
+      }
+    } catch (e) {
+      console.warn('fetchPoolStatus failed', e);
+    }
+  }
+  fetchPoolStatus();
+
+  // 登入後向後端查今日剩餘次數 + 共用額度池狀態（不扣次）
   async function fetchRemaining() {
     if (IS_LOCAL || !CFG.BACKEND_URL || !window.firebaseAuth) return;
     try {
@@ -1545,7 +1610,12 @@
         body: JSON.stringify({ data: { action: 'quota' } }),
       });
       const j = await res.json().catch(() => ({}));
-      if (res.ok && j?.result) setServerRemaining(j.result.remaining);
+      if (res.ok && j?.result) {
+        setServerRemaining(j.result.remaining);
+        if (typeof j.result.poolExhausted === 'boolean') {
+          setPoolState(j.result.poolExhausted, j.result.poolBudgetTwd, j.result.poolResetAt);
+        }
+      }
     } catch (e) {
       console.warn('fetchRemaining failed', e);
     }
@@ -1625,6 +1695,12 @@
     if (!customPrompt && !character) {
       showError('請至少填寫「角色描述」');
       fChar.focus();
+      return;
+    }
+    if (_poolExhausted) {
+      showError(getPoolExhaustedMsg());
+      const tip = $('quota-skill-tip');
+      if (tip) tip.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     if (!isLoggedIn() && !IS_LOCAL) {
@@ -1883,8 +1959,15 @@
       throw new Error(json?.error?.message || '人機驗證失敗，請重整頁面再試');
     }
     if (res.status === 429) {
+      if (json?.error?.code === 'quota/pool-exhausted') {
+        setPoolState(true, json.error.budgetTwd, json.error.resetAt);
+        const err = new Error(json.error.message || getPoolExhaustedMsg());
+        err.code = 429;
+        err.poolExhausted = true;
+        throw err;
+      }
       setServerRemaining(0);
-      const err = new Error(QUOTA_EXHAUSTED_MSG);
+      const err = new Error(json?.error?.message || QUOTA_EXHAUSTED_MSG);
       err.code = 429;
       throw err;
     }
@@ -1893,6 +1976,9 @@
       throw new Error(json?.error?.message || `後端錯誤 ${res.status}`);
     }
     if (typeof json.result?.remaining === 'number') setServerRemaining(json.result.remaining);
+    if (typeof json.result?.poolExhausted === 'boolean') {
+      setPoolState(json.result.poolExhausted, json.result.poolBudgetTwd);
+    }
     return json.result.images;
   }
 
