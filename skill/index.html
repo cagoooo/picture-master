@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>把試卷配圖帶回家 · 下載 Gemini 技能 · 試卷生圖 Studio</title>
-  <meta name="description" content="把「試卷出題配圖生成大師」的完整產製流程下載成 SKILL.md，裝進自己的 Gemini 或其他 AI 助手，不受網站每天 3 次的限制。Made by 阿凱老師 @ 桃園市龍潭區石門國民小學">
+  <title>把試卷配圖帶回家 · 一鍵加入 Gemini 技能 · 試卷生圖 Studio</title>
+  <meta name="description" content="用官方分享超連結一鍵把「試卷出題配圖生成大師」加入自己的 Gemini 技能，10 秒搞定、免下載免上傳，不受網站每天 3 次的限制。Made by 阿凱老師 @ 桃園市龍潭區石門國民小學">
   <meta name="theme-color" content="#2b3a35">
+  <link rel="canonical" href="https://cagoooo.github.io/picture-master/skill/">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
-  <meta property="og:title" content="給老師一根釣竿：把試卷配圖流程裝進自己的 Gemini">
-  <meta property="og:description" content="下載 SKILL.md → 上傳到 Gemini 技能 → 開新對話直接說要畫什麼。不受每天 3 次限制。">
+  <meta property="og:title" content="給老師一根釣竿：一鍵把試卷配圖技能加進自己的 Gemini">
+  <meta property="og:description" content="點分享超連結自動跳轉 → 確認帳號 → 按加入技能 → 開新對話打 @ 呼叫。10 秒搞定，免下載免上傳，不受每天 3 次限制。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://cagoooo.github.io/picture-master/skill/">
   <meta property="og:image" content="https://cagoooo.github.io/picture-master/og-image.png">
@@ -29,10 +30,10 @@
     /* 頂部列 */
     .topbar{background:var(--board-deep);color:var(--chalk-soft);font-size:.88em}
     .topbar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
-    .topbar a{text-decoration:none;color:var(--chalk);padding:4px 12px;border:1px solid rgba(240,235,216,.3);border-radius:999px}
+    .topbar a{text-decoration:none;color:var(--chalk);padding:4px 12px;border:1px solid rgba(240,235,216,.3);border-radius:999px;white-space:nowrap}
     .topbar a:hover{background:rgba(240,235,216,.12)}
     .brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--chalk)}
-    .crest{width:28px;height:28px;border-radius:8px;background:var(--yellow);color:var(--board-deep);display:grid;place-items:center;font-family:"Noto Serif TC",serif;font-weight:900}
+    .crest{width:28px;height:28px;border-radius:8px;background:var(--yellow);color:var(--board-deep);display:grid;place-items:center;font-family:"Noto Serif TC",serif;font-weight:900;flex:0 0 auto}
 
     /* Hero 黑板 */
     .hero{background:radial-gradient(ellipse at 20% 0%,#36483f 0%,var(--board) 55%,var(--board-deep) 100%);color:var(--chalk);border-bottom:10px solid var(--wood)}
@@ -41,13 +42,20 @@
     .hero h1{font-family:"Noto Serif TC",serif;font-size:clamp(30px,4.3vw,82px);line-height:1.25;margin:.3em 0 .4em}
     .hero h1 em{font-style:normal;color:var(--yellow);border-bottom:4px solid var(--red)}
     .hero p.lede{font-size:1.08em;color:var(--chalk-soft);margin:0 0 1.2em}
-    .hero .cta{display:flex;gap:12px;flex-wrap:wrap}
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:14px;font-weight:800;font-size:1.02em;text-decoration:none;border:0;cursor:pointer;font-family:inherit;transition:transform .15s,box-shadow .15s,background .15s}
+    .hero .cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .cta-hint{margin:.95em 0 0;font-size:.88em;color:var(--chalk-soft);line-height:1.65}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:14px;font-weight:800;font-size:1.02em;text-decoration:none;border:0;cursor:pointer;font-family:inherit;white-space:nowrap;transition:transform .15s,box-shadow .15s,background .15s,border-color .15s}
     .btn:hover{transform:translateY(-2px)}
     .btn-primary{background:var(--yellow);color:#2a1a0c;box-shadow:0 6px 0 #b98a2c}
     .btn-primary:active{transform:translateY(3px);box-shadow:0 3px 0 #b98a2c}
-    .btn-ghost{background:transparent;color:var(--chalk);border:2px solid rgba(240,235,216,.5)}
+    .btn-copy-link{background:rgba(240,235,216,.14);color:var(--chalk);border:2px solid rgba(246,197,96,.7)}
+    .btn-copy-link:hover{background:rgba(246,197,96,.24);border-color:var(--yellow)}
+    .btn-copy-link.copied{background:#2d6a4f;border-color:#95d5b2;color:#fff}
+    .btn-ghost{background:transparent;color:var(--chalk);border:2px solid rgba(240,235,216,.45)}
     .btn-ghost:hover{background:rgba(240,235,216,.1)}
+    .btn-outline-dark{background:#faf6ea;color:var(--board-deep);border:2px solid var(--board);box-shadow:0 4px 0 var(--line)}
+    .btn-outline-dark:hover{background:var(--yellow);border-color:#b98a2c}
+    .btn-outline-dark.copied{background:#1b5e20;border-color:#1b5e20;color:#fff;box-shadow:0 4px 0 #144618}
     .fishcard{background:rgba(0,0,0,.18);border:2px dashed rgba(240,235,216,.35);border-radius:18px;padding:22px 24px}
     .fishcard h3{margin:0 0 12px;font-family:"Caveat","Noto Serif TC",cursive;font-size:1.6em;color:var(--yellow)}
     .fishcard .row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:10px 0;border-top:1px solid rgba(240,235,216,.15)}
@@ -67,6 +75,8 @@
     .step h3{margin:0;font-size:1.22em}
     .step p{margin:0;color:#3d382d}
     .step .btn{align-self:flex-start;margin-top:auto}
+    .step .step-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;align-items:center}
+    .step .step-actions .btn{margin-top:0;padding:12px 18px;font-size:.95em}
     .step .btn-dark{background:var(--board);color:var(--chalk);box-shadow:0 5px 0 var(--board-deep)}
     .step .note{font-size:.92em;color:var(--muted)}
     .step ol{margin:0;padding-left:1.3em}
@@ -79,7 +89,7 @@
     .prompt .tag{font-size:.82em;font-weight:700;color:var(--wood)}
     .prompt q{quotes:none;font-size:1.02em}
     .prompt .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
-    .chip{border:1px solid var(--line);background:#faf6ea;border-radius:999px;padding:6px 14px;font-size:.88em;cursor:pointer;font-family:inherit;font-weight:700;color:#3d382d;text-decoration:none}
+    .chip{border:1px solid var(--line);background:#faf6ea;border-radius:999px;padding:6px 14px;font-size:.88em;cursor:pointer;font-family:inherit;font-weight:700;color:#3d382d;text-decoration:none;white-space:nowrap}
     .chip:hover{background:var(--yellow)}
 
     /* 對照表 */
@@ -89,11 +99,28 @@
     .compare tbody th{background:#faf6ea;width:22%;white-space:nowrap}
     .compare tr:last-child th,.compare tr:last-child td{border-bottom:0}
 
+    /* FAQ */
+    .faq details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 18px;margin-bottom:12px}
+    .faq summary{cursor:pointer;font-weight:700;padding:12px 0;list-style-position:outside}
+    .faq details p{margin:0 0 14px;color:#3d382d}
+
+    /* 頁底折疊：進階備案／跨家 AI 助手使用 */
+    .advanced-fallback{background:var(--paper);border:2px dashed var(--line);border-radius:18px;overflow:hidden}
+    .advanced-fallback > summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 24px;font-weight:800;font-size:1.08em;color:var(--board-deep);background:#faf6ea;transition:background .15s}
+    .advanced-fallback > summary::-webkit-details-marker{display:none}
+    .advanced-fallback > summary:hover{background:#f3ebd6}
+    .advanced-fallback > summary .af-title{display:flex;flex-direction:column;gap:2px}
+    .advanced-fallback > summary .af-sub{font-weight:500;font-size:.82em;color:var(--muted)}
+    .advanced-fallback > summary .af-chev{flex:0 0 auto;width:36px;height:36px;border-radius:999px;background:var(--board);color:var(--yellow);display:grid;place-items:center;font-size:1em;transition:transform .2s}
+    .advanced-fallback[open] > summary .af-chev{transform:rotate(180deg)}
+    .advanced-fallback .af-body{padding:24px;display:flex;flex-direction:column;gap:24px;border-top:1px solid var(--line)}
+    .af-note{margin:0;color:var(--muted);font-size:.95em}
+
     /* 其他 agent */
     .agents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-    .agent{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
-    .agent h3{margin:0 0 8px;font-size:1.1em}
-    .agent p{margin:0;color:#3d382d;font-size:.95em}
+    .agent{background:#faf6ea;border:1px solid var(--line);border-radius:16px;padding:20px}
+    .agent h3{margin:0 0 8px;font-size:1.08em}
+    .agent p{margin:0;color:#3d382d;font-size:.94em}
     code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:#f1ead8;padding:1px 6px;border-radius:6px;word-break:break-all}
 
     /* 預覽 */
@@ -101,11 +128,6 @@
     .preview .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;background:var(--board);color:var(--chalk);font-family:"JetBrains Mono",monospace;font-size:.85em}
     .preview .bar .act{display:flex;gap:8px;flex-wrap:wrap}
     .preview pre{margin:0;padding:18px 20px;max-height:min(62vh,640px);overflow:auto;color:var(--chalk);font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:.82em;line-height:1.65;white-space:pre-wrap;word-break:break-word}
-
-    /* FAQ */
-    .faq details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 18px;margin-bottom:12px}
-    .faq summary{cursor:pointer;font-weight:700;padding:12px 0;list-style-position:outside}
-    .faq details p{margin:0 0 14px;color:#3d382d}
 
     /* Toast */
     .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--board-deep);color:var(--chalk);border:2px solid var(--yellow);border-radius:16px;padding:14px 20px;max-width:min(560px,calc(100vw - 32px));box-shadow:0 12px 30px rgba(0,0,0,.3);transition:transform .35s ease;z-index:50}
@@ -136,7 +158,7 @@
     .site-credit__author:hover{color:var(--red)}
     .version-tag{background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-family:"JetBrains Mono",monospace;font-size:.85em}
 
-    /* 電腦端善用寬度（v0.8.2）：卡片更大、範例四欄、說明卡更醒目 */
+    /* 電腦端善用寬度（v0.8.2+）：卡片更大、範例四欄、說明卡更醒目 */
     @media (min-width:1400px){
       .prompts{grid-template-columns:repeat(4,minmax(0,1fr))}
       .step{padding:30px 30px 28px}
@@ -149,7 +171,7 @@
       .fishcard .ic{font-size:2em}
       .compare th,.compare td{padding:18px 24px}
       .hero .wrap{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
-      .btn{padding:16px 30px;font-size:1.06em}
+      .btn{padding:16px 28px;font-size:1.05em}
       .chip{font-size:.92em;padding:8px 16px}
     }
     @media (max-width:1000px){
@@ -169,7 +191,10 @@
       .footer-school{display:block}
       .compare tbody th{white-space:normal;width:30%}
       .compare th,.compare td{padding:10px 12px}
-      .hero .cta .btn{flex:1 1 100%}
+      .hero .cta .btn{flex:1 1 100%;padding:13px 16px;font-size:.98em}
+      .step .step-actions .btn{flex:1 1 auto}
+      .advanced-fallback > summary{padding:16px 18px}
+      .advanced-fallback .af-body{padding:16px}
     }
     @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.toast{transition:none}.step.flash{animation:none}}
   </style>
@@ -178,7 +203,7 @@
 
   <div class="topbar">
     <div class="wrap">
-      <span class="brand"><span class="crest">試</span>試卷生圖 STUDIO · 技能下載</span>
+      <span class="brand"><span class="crest">試</span>試卷生圖 STUDIO · Gemini 技能</span>
       <a href="../">← 回到配圖工具</a>
     </div>
   </div>
@@ -186,23 +211,26 @@
   <header class="hero">
     <div class="wrap">
       <div>
-        <div class="kicker">Gemini Skills · SKILL.md · 給老師的釣竿</div>
+        <div class="kicker">Gemini Skills · 一鍵分享超連結 · 給老師的釣竿</div>
         <h1>每天 3 次不夠用？<br>把<em>整套配圖流程</em><span style="white-space:nowrap">帶回家。</span></h1>
         <p class="lede">
           網站幫你畫圖，是直接<b>給你一條魚</b>。這一頁把網站背後的完整做法——四個欄位、五種風格、
-          提示詞組法、中文字防錯、批次配圖、五十多個節慶範例——打包成一份 <b>SKILL.md 技能檔</b>，
-          讓你裝進自己的 Gemini 或其他 AI 助手，<b>自己釣魚</b>，不受網站每人每天 3 次的限制。
+          提示詞組法、中文字防錯、批次配圖、五十多個節慶範例——做成 <b>Google Gemini 官方技能</b>，
+          現在只要點分享超連結就能<b>一鍵加入成自己的技能</b>，免下載、免上傳、免申請金鑰，
+          手機平板電腦都能用，不受網站每人每天 3 次的限制。
         </p>
         <div class="cta">
-          <a class="btn btn-primary js-skill-download" href="./SKILL.md" download="SKILL.md">⬇ 下載 SKILL.md 並前往 Gemini</a>
+          <a id="hero-skill-share" class="btn btn-primary js-skill-share" href="https://gemini.google.com/customize/skills/d/1Y6RMi3jWTyYHw7pWmR7FhSbVfiLcJ39B?usp=sharing" target="_blank" rel="noopener noreferrer">🚀 一鍵加入 Gemini 技能 ↗</a>
+          <button id="hero-skill-copy" class="btn btn-copy-link js-copy-share" type="button">📋 複製分享連結</button>
           <a class="btn btn-ghost" href="#steps">看三步驟教學 ↓</a>
         </div>
+        <p class="cta-hint">💡 全程約 10 秒 · 免下載檔案、免找資料夾上傳 · 有多組 Google 帳號（個人／學校）可先按「複製分享連結」貼到指定帳號的分頁開啟，或直接轉傳老師 LINE 群。</p>
       </div>
       <div class="fishcard" aria-label="網站與技能的差別">
         <h3>拿魚 vs. 釣竿</h3>
-        <div class="row"><span class="ic">🐟</span><div><b>網站：直接給你魚</b><small>打開就能畫，免安裝；每人每天 3 次、每次 1 張。</small></div></div>
-        <div class="row"><span class="ic">🎣</span><div><b>技能：送你釣竿</b><small>裝進自己的 Gemini，用你自己帳號的生圖額度，想畫幾張就畫幾張。</small></div></div>
-        <div class="row"><span class="ic">🧰</span><div><b>同一套規則</b><small>技能檔裡的提示詞規則，跟網站實際送去生圖的一模一樣。</small></div></div>
+        <div class="row"><span class="ic">🐟</span><div><b>網站：直接給你魚</b><small>打開就能畫，免設定；每人每天 3 次、每次 1 張。</small></div></div>
+        <div class="row"><span class="ic">🎣</span><div><b>技能：一鍵領取釣竿</b><small>點分享超連結 10 秒加入自己的 Gemini，用自己帳號的生圖額度，想畫幾張就畫幾張。</small></div></div>
+        <div class="row"><span class="ic">🧰</span><div><b>同一套規則</b><small>技能裡的提示詞規則與五十多個範例，跟網站實際送去生圖的一模一樣。</small></div></div>
       </div>
     </div>
   </header>
@@ -210,32 +238,35 @@
   <main>
     <section id="steps">
       <div class="wrap">
-        <h2 class="sec">三個步驟，裝好你的釣竿</h2>
-        <p class="sec-lede">建議用電腦的 Chrome 或 Edge，登入你自己的 Google 帳號。整個過程大約 2 分鐘。</p>
+        <h2 class="sec">三個步驟，10 秒裝好你的釣竿</h2>
+        <p class="sec-lede">不用下載 ZIP 或技能檔、也不用找資料夾手動上傳，電腦、手機、平板打開瀏覽器就能直接完成。</p>
         <div class="steps">
           <article class="step" id="step-1">
             <span class="num">1</span>
-            <h3>下載技能檔</h3>
-            <p>按下按鈕會下載 <code>SKILL.md</code>，同時自動開新分頁到 Gemini 的技能頁。</p>
-            <p class="note">檔案很小，只有文字，不含任何程式或個資。</p>
-            <a class="btn btn-primary js-skill-download" href="./SKILL.md" download="SKILL.md">⬇ 下載 SKILL.md</a>
+            <h3>點分享連結，確認 Google 帳號</h3>
+            <p>點下方按鈕直接跳轉到 Google Gemini 官方技能分享頁，先確認右上角登入的是你要使用的 Google 帳號。</p>
+            <p class="note">有多組帳號（個人／學校）或想轉傳同事？按旁邊「複製連結」貼到指定帳號的分頁開啟即可。</p>
+            <div class="step-actions">
+              <a class="btn btn-primary js-skill-share" href="https://gemini.google.com/customize/skills/d/1Y6RMi3jWTyYHw7pWmR7FhSbVfiLcJ39B?usp=sharing" target="_blank" rel="noopener noreferrer">🚀 前往加入技能 ↗</a>
+              <button class="btn btn-outline-dark js-copy-share" type="button">📋 複製連結</button>
+            </div>
           </article>
           <article class="step" id="step-2">
             <span class="num">2</span>
-            <h3>上傳到 Gemini 技能</h3>
+            <h3>按「加入／複製到我的技能」</h3>
             <ol>
-              <li>在 Gemini 技能頁按「建立」或「上傳」。</li>
-              <li>選剛剛下載的 <code>SKILL.md</code>（通常在「下載」資料夾）。</li>
-              <li>看到技能名稱「worksheet-illustration-master」就完成了。</li>
+              <li>在跳轉後的 Gemini 分享頁點「加入技能」或「複製到我的技能」。</li>
+              <li>確認技能出現在你的「已安裝」清單（<code>worksheet-illustration-master</code>）就完成了。</li>
+              <li>全程免下載、免上傳，也不含任何程式或個資。</li>
             </ol>
-            <p class="note">沒有自動開新分頁？按下面的按鈕。</p>
-            <a class="btn btn-dark" href="https://gemini.google.com/customize/skills" target="_blank" rel="noopener noreferrer">前往 Gemini 技能頁 ↗</a>
+            <p class="note">想確認目前已安裝哪些技能？可點下方按鈕查看。</p>
+            <a class="btn btn-dark" href="https://gemini.google.com/customize/skills" target="_blank" rel="noopener noreferrer">查看我的 Gemini 技能 ↗</a>
           </article>
           <article class="step" id="step-3">
             <span class="num">3</span>
-            <h3>開新對話，直接說要畫什麼</h3>
-            <p>在 Gemini 開一個新對話，像跟同事說話一樣描述：標題、角色在做什麼、對話、背景。Gemini 會照技能裡的規則組好提示詞再畫圖。</p>
-            <p class="note">不知道怎麼開口？複製下面的範例說法。</p>
+            <h3>開新對話，打 @ 呼叫就能畫</h3>
+            <p>在 Gemini 開一個新對話（勿開啟 Canvas），輸入 <code>@</code> 選取「試卷出題配圖生成大師」，像跟同事說話一樣描述標題、角色、對話、背景，Gemini 就會照規則組好提示詞並畫圖。</p>
+            <p class="note">不知道怎麼開口？直接複製下面的範例說法貼上送出。</p>
             <a class="btn btn-dark" href="#prompts">看範例說法 ↓</a>
           </article>
         </div>
@@ -245,7 +276,7 @@
     <section id="prompts" style="padding-top:0">
       <div class="wrap">
         <h2 class="sec">範例說法：複製後貼到 Gemini</h2>
-        <p class="sec-lede">按「複製並開啟 Gemini」會複製這段文字，並開新分頁到 Gemini 對話，直接貼上（Ctrl+V）送出即可。</p>
+        <p class="sec-lede">按「複製並開啟 Gemini」會複製這段文字，並開新分頁到 Gemini 對話，在新對話裡打 <code>@</code> 呼叫技能後貼上（Ctrl+V）送出即可。</p>
         <div class="prompts">
           <div class="prompt">
             <span class="tag">✏️ 黑白線稿・情境題</span>
@@ -277,56 +308,18 @@
     <section style="padding-top:0">
       <div class="wrap">
         <h2 class="sec">什麼時候用網站？什麼時候用技能？</h2>
-        <p class="sec-lede">兩個都留著：臨時要一張圖用網站最快；整份學習單或一整學期的題目要配圖，就用技能。</p>
+        <p class="sec-lede">兩個都留著：臨時要一張圖用網站最快；整份學習單或一整學期的題目要配圖，就用一鍵加入的 Gemini 技能。</p>
         <table class="compare">
           <thead><tr><th></th><th>🐟 網站（拿魚）</th><th>🎣 技能（釣竿）</th></tr></thead>
           <tbody>
+            <tr><th>取得方式</th><td>開網頁就能用，免設定</td><td>點分享超連結 10 秒加入（免下載免上傳）</td></tr>
             <tr><th>次數</th><td>每人每天 3 次、每次 1 張</td><td>用你自己帳號的 Gemini 生圖額度</td></tr>
-            <tr><th>操作</th><td>填四個欄位、按一下</td><td>用一句話描述，可以來回修改</td></tr>
+            <tr><th>操作</th><td>填四個欄位、按一下</td><td>開新對話打 @ 用一句話描述，可來回修改</td></tr>
             <tr><th>批次</th><td>CSV 一次跑，受每日次數限制</td><td>貼表格或條列，一題一張</td></tr>
-            <tr><th>需要</th><td>Google 帳號登入</td><td>能使用 Gemini 技能功能的 Google 帳號</td></tr>
+            <tr><th>需要</th><td>Google 帳號登入</td><td>能使用 Gemini 技能功能的 Google 帳號（電腦／手機／平板皆通）</td></tr>
             <tr><th>適合</th><td>臨時補一張圖</td><td>整份學習單、整學期題庫、教學研習</td></tr>
           </tbody>
         </table>
-      </div>
-    </section>
-
-    <section style="padding-top:0">
-      <div class="wrap">
-        <h2 class="sec">其他 AI 助手也能用</h2>
-        <p class="sec-lede">SKILL.md 是通用的技能格式，不只 Gemini 能用。</p>
-        <div class="agents">
-          <div class="agent">
-            <h3>🤖 支援技能資料夾的助手</h3>
-            <p>Claude Code、Codex、Antigravity 等程式助手：在技能資料夾裡新增 <code>worksheet-illustration-master</code> 資料夾，把 <code>SKILL.md</code> 放進去即可。實際的技能資料夾位置請看各工具的說明。</p>
-          </div>
-          <div class="agent">
-            <h3>💬 沒有技能功能的聊天機器人</h3>
-            <p>打開下面的「技能內容預覽」，按「複製全文」，貼到對話開頭，或貼進自訂機器人（例如 Gemini 的 Gem）的「指示」欄位。</p>
-          </div>
-          <div class="agent">
-            <h3>🏫 教學研習分享</h3>
-            <p>想帶全校老師一起用？把這一頁的網址分享出去，每位老師都能自己下載、自己安裝，不必共用一組帳號。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section style="padding-top:0">
-      <div class="wrap">
-        <h2 class="sec">技能內容預覽</h2>
-        <p class="sec-lede">技能檔就是一份純文字說明書，裝之前可以先看看裡面寫了什麼。</p>
-        <div class="preview">
-          <div class="bar">
-            <span>📄 SKILL.md</span>
-            <span class="act">
-              <button class="chip" type="button" id="btn-copy-skill">📋 複製全文</button>
-              <a class="chip js-skill-download" href="./SKILL.md" download="SKILL.md">⬇ 下載</a>
-              <a class="chip" href="https://github.com/cagoooo/picture-master/blob/main/skill/SKILL.md" target="_blank" rel="noopener noreferrer">在 GitHub 看原始檔 ↗</a>
-            </span>
-          </div>
-          <pre id="skill-preview">載入中…</pre>
-        </div>
       </div>
     </section>
 
@@ -334,20 +327,66 @@
       <div class="wrap">
         <h2 class="sec">常見問題</h2>
         <details>
-          <summary>用技能畫圖要錢嗎？</summary>
-          <p>技能檔本身免費。畫圖用的是你自己 Google 帳號的 Gemini 方案，免費版和付費版每天能畫的張數不同，以 Google 當時公告為準。</p>
+          <summary>用 Gemini 技能畫圖要錢嗎？</summary>
+          <p>技能本身完全免費，點分享連結就能一鍵加入。畫圖用的是你自己 Google 帳號的 Gemini 方案，免費版和付費版每天能畫的張數不同，以 Google 當時公告為準。</p>
         </details>
         <details>
-          <summary>學校帳號找不到技能頁怎麼辦？</summary>
-          <p>學校帳號可能沒有開放 Gemini 或技能功能，要由學校的 Google 管理員決定。可以先改用個人的 Gmail 帳號試試。</p>
+          <summary>學校帳號點開分享連結找不到技能頁，或顯示無法存取怎麼辦？</summary>
+          <p>部分學校的 Google Workspace 帳號由管理員關閉了 Gemini 技能或外部共用權限。可以先點本頁的「📋 複製分享連結」，改貼到個人 Gmail 帳號的分頁開啟；若仍無法使用，也可以展開最下方的「進階備案／跨家 AI 助手使用」改用複製全文的方式。</p>
         </details>
         <details>
-          <summary>畫出來的中文字錯了？</summary>
-          <p>直接跟 Gemini 說「標題字錯了，要是『數學時間』四個字，重畫」。技能裡已經寫好檢查清單，Gemini 也會自己檢查一次。</p>
+          <summary>怎麼把這個技能分享給同事或研習老師？</summary>
+          <p>按「📋 複製分享連結」直接貼到教師 LINE 群組，或把本頁網址傳給同事，每位老師各自點連結就能 10 秒加入成自己的技能，不必共用帳號。</p>
         </details>
         <details>
-          <summary>網站之後更新，技能也會更新嗎？</summary>
-          <p>技能檔是從網站的同一份規則產生的。網站加了新風格或新範例，回到這一頁重新下載，再到 Gemini 技能頁更新即可。</p>
+          <summary>畫出來的中文字錯了怎麼辦？</summary>
+          <p>直接跟 Gemini 說「標題字錯了，要是『數學時間』四個字，重畫」。技能裡已經寫好中文字檢查清單，Gemini 也會自己檢查一次。</p>
+        </details>
+        <details>
+          <summary>網站之後更新了新風格或新範例，技能要怎麼更新？</summary>
+          <p>先到 Gemini 技能頁的「已安裝」清單刪除舊版技能，再點一次本頁的「🚀 一鍵加入 Gemini 技能」分享超連結重新加入，就能馬上同步成最新版本。</p>
+        </details>
+      </div>
+    </section>
+
+    <section style="padding-top:0">
+      <div class="wrap">
+        <details class="advanced-fallback" id="advanced-fallback">
+          <summary>
+            <span class="af-title">
+              <span>🧰 進階備案／跨家 AI 助手使用（僅在學校帳號封鎖共用或使用其他 AI 工具時展開）</span>
+              <span class="af-sub">包含完整 SKILL.md 原始內容預覽、一鍵複製全文，以及 Claude Code／Codex／ChatGPT／Gem 用法</span>
+            </span>
+            <span class="af-chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="af-body">
+            <p class="af-note">一般使用 Google Gemini 的老師請直接點頁面上方的「🚀 一鍵加入 Gemini 技能」即可，不需要看這裡的原始文字檔。以下提供給學校網域封鎖外部共用連結，或想把同一套規則帶到其他 AI 助手使用的進階備案。</p>
+            <div class="agents">
+              <div class="agent">
+                <h3>🏫 學校網域封鎖外部共用</h3>
+                <p>若學校帳號無法開啟外部 Gemini 分享連結，可點下方「📋 複製全文」，到 Gemini 建立自訂 Gem 或手動貼進對話開頭的「指示」欄位，照樣套用同一套規則。</p>
+              </div>
+              <div class="agent">
+                <h3>🤖 支援技能資料夾的助手</h3>
+                <p>Claude Code、Codex、Antigravity 等程式助手：在技能資料夾新增 <code>worksheet-illustration-master</code> 資料夾，把下方完整內容存成 <code>SKILL.md</code> 放進去即可。</p>
+              </div>
+              <div class="agent">
+                <h3>💬 其他聊天機器人（ChatGPT 等）</h3>
+                <p>按下方的「📋 複製全文」，貼到對話開頭或自訂 GPT／專案指令欄位，就能套用四個欄位、五種風格與中文防錯檢查清單。</p>
+              </div>
+            </div>
+            <div class="preview">
+              <div class="bar">
+                <span>📄 SKILL.md（完整規則原始內容）</span>
+                <span class="act">
+                  <button class="chip" type="button" id="btn-copy-skill">📋 複製全文</button>
+                  <a class="chip" href="./SKILL.md" target="_blank" rel="noopener noreferrer">📄 檢視純文字 ↗</a>
+                  <a class="chip" href="https://github.com/cagoooo/picture-master/blob/main/skill/SKILL.md" target="_blank" rel="noopener noreferrer">在 GitHub 看原始檔 ↗</a>
+                </span>
+              </div>
+              <pre id="skill-preview">載入中…</pre>
+            </div>
+          </div>
         </details>
       </div>
     </section>
@@ -360,14 +399,14 @@
         <div><strong>試卷生圖 Studio</strong><span>給國小老師的學習單插圖工具，懂老師的事。</span></div>
       </div>
       <ul class="footer-points">
-        <li><span class="fp-icon">🎣</span><div><strong>給你釣竿</strong><small>整套流程下載成技能，自己畫。</small></div></li>
+        <li><span class="fp-icon">🎣</span><div><strong>一鍵領釣竿</strong><small>點分享連結 10 秒加入技能，免下載免上傳。</small></div></li>
         <li><span class="fp-icon">🖨️</span><div><strong>列印不吃墨水</strong><small>預設黑白線稿，也能當著色頁。</small></div></li>
-        <li><span class="fp-icon">🔒</span><div><strong>不含個資</strong><small>技能檔是純文字，沒有程式。</small></div></li>
+        <li><span class="fp-icon">🔒</span><div><strong>不含個資</strong><small>純提示詞技能，沒有程式也不蒐集資料。</small></div></li>
       </ul>
       <nav class="footer-links" aria-label="快速連結">
         <a class="footer-link" href="../">🖍️ 配圖工具</a>
+        <a class="footer-link js-skill-share" href="https://gemini.google.com/customize/skills/d/1Y6RMi3jWTyYHw7pWmR7FhSbVfiLcJ39B?usp=sharing" target="_blank" rel="noopener noreferrer">🚀 一鍵加入技能 ↗</a>
         <a class="footer-link" href="#steps">📘 三步驟教學</a>
-        <a class="footer-link" href="https://gemini.google.com/customize/skills" target="_blank" rel="noopener noreferrer">✨ Gemini 技能頁</a>
         <a class="footer-link" href="https://github.com/cagoooo/picture-master" target="_blank" rel="noopener noreferrer">💻 GitHub</a>
       </nav>
     </div>
@@ -375,7 +414,7 @@
       <p class="site-credit">Made with <span class="site-credit__heart" aria-label="愛心">❤️</span> by
         <a href="https://cagoooo.github.io/Akai/" target="_blank" rel="noopener noreferrer" class="site-credit__author">阿凱老師</a>
         <span class="footer-school"><span class="footer-dot" aria-hidden="true">・</span>桃園市龍潭區石門國民小學</span></p>
-      <p class="version-tag">v0.8.2</p>
+      <p class="version-tag">v0.9.0</p>
     </div>
   </footer>
 
@@ -383,27 +422,32 @@
 
   <script>
     (function () {
-      var INSTALL_URL = 'https://gemini.google.com/customize/skills';
+      var GEMINI_SKILL_SHARE_URL = 'https://gemini.google.com/customize/skills/d/1Y6RMi3jWTyYHw7pWmR7FhSbVfiLcJ39B?usp=sharing';
       var CHAT_URL = 'https://gemini.google.com/app';
       var toastEl = document.getElementById('toast');
       var toastTimer = null;
+
+      function safeSkillUrl(url) {
+        return typeof url === 'string' && url.indexOf('https://gemini.google.com/customize/skills/') === 0
+          ? url
+          : GEMINI_SKILL_SHARE_URL;
+      }
 
       function toast(html, ms) {
         toastEl.innerHTML = html;
         toastEl.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, ms || 6000);
+        toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, ms || 6500);
       }
 
-      // 下載技能檔：同一次點擊同步開新分頁到 Gemini 技能頁（不能放進 await/setTimeout，否則會被擋）
-      document.querySelectorAll('.js-skill-download').forEach(function (a) {
+      // 原生 <a target="_blank"> 直接跳轉分享頁（不經 window.open，100% 不會被擋彈窗）
+      document.querySelectorAll('.js-skill-share').forEach(function (a) {
+        a.setAttribute('href', safeSkillUrl(a.getAttribute('href')));
         a.addEventListener('click', function () {
-          window.open(INSTALL_URL, '_blank', 'noopener,noreferrer');
-          toast('<b>已開始下載 SKILL.md，正在開啟 Gemini 技能頁</b>' +
-            '在新分頁按「建立」或「上傳」，選剛下載的 SKILL.md。沒看到新分頁？' +
-            '<a href="' + INSTALL_URL + '" target="_blank" rel="noopener noreferrer">點這裡前往</a>。', 10000);
+          toast('<b>正在開啟 Gemini 技能分享頁</b>' +
+            '① 先確認右上角是你要用的 Google 帳號 → ② 按「加入／複製到我的技能」 → ③ 開新對話（勿開 Canvas）打 @ 呼叫！', 9000);
           var s2 = document.getElementById('step-2');
-          s2.classList.remove('flash'); void s2.offsetWidth; s2.classList.add('flash');
+          if (s2) { s2.classList.remove('flash'); void s2.offsetWidth; s2.classList.add('flash'); }
         });
       });
 
@@ -423,26 +467,59 @@
         return legacyCopy(text);
       }
 
-      // 範例說法：先同步開分頁，再複製（複製是非同步的，放前面會讓開分頁被擋）
+      // 複製分享連結鈕：支援切 Google 帳號與轉傳教師 LINE 群
+      document.querySelectorAll('.js-copy-share').forEach(function (btn) {
+        var origLabel = btn.textContent;
+        var resetTimer = null;
+        btn.addEventListener('click', function () {
+          copyText(GEMINI_SKILL_SHARE_URL).then(function () {
+            btn.textContent = '✅ 已複製連結';
+            btn.classList.add('copied');
+            clearTimeout(resetTimer);
+            resetTimer = setTimeout(function () {
+              btn.textContent = origLabel;
+              btn.classList.remove('copied');
+            }, 2200);
+            toast('<b>已複製 Gemini 技能分享連結</b>可貼到指定 Google 帳號（個人／學校）的分頁開啟，或直接轉傳給同事 LINE 群組。', 6500);
+          }, function () {
+            toast('<b>複製失敗</b>請直接點擊「🚀 一鍵加入 Gemini 技能」前往分享頁。', 5000);
+          });
+        });
+      });
+
+      // 範例說法：先同步開分頁到 Gemini 對話，再複製（複製是非同步的，放前面會讓開分頁被擋）
       document.querySelectorAll('.js-copy-open').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var text = btn.closest('.prompt').querySelector('q').textContent.trim();
           window.open(CHAT_URL, '_blank', 'noopener,noreferrer');
           copyText(text).then(function () {
-            toast('<b>已複製範例說法</b>在 Gemini 新對話裡按 Ctrl+V 貼上送出。記得先完成步驟 1、2 裝好技能。', 6000);
+            toast('<b>已複製範例說法</b>在 Gemini 新對話裡（勿開 Canvas）打 @ 呼叫技能後按 Ctrl+V 貼上送出。', 6500);
           }, function () {
             toast('<b>複製失敗</b>請手動選取文字複製。', 5000);
           });
         });
       });
 
-      // 技能內容預覽
+      // 技能內容預覽（收於頁底折疊進階備案區）
       var pre = document.getElementById('skill-preview');
       var skillText = '';
-      fetch('./SKILL.md', { cache: 'no-cache' })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-        .then(function (t) { skillText = t; pre.textContent = t; })
-        .catch(function () { pre.textContent = '預覽載入失敗，請直接下載 SKILL.md 查看。'; });
+      var skillLoaded = false;
+      function loadSkillPreview() {
+        if (skillLoaded) return;
+        skillLoaded = true;
+        fetch('./SKILL.md', { cache: 'no-cache' })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+          .then(function (t) { skillText = t; pre.textContent = t; })
+          .catch(function () {
+            skillLoaded = false;
+            pre.textContent = '預覽載入失敗，請按上方「檢視純文字」或在 GitHub 查看原始檔。';
+          });
+      }
+      var adv = document.getElementById('advanced-fallback');
+      if (adv) {
+        adv.addEventListener('toggle', function () { if (adv.open) loadSkillPreview(); });
+      }
+      loadSkillPreview();
 
       document.getElementById('btn-copy-skill').addEventListener('click', function () {
         if (!skillText) return toast('<b>內容還沒載入</b>請稍候再按一次。', 4000);

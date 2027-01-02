@@ -2,11 +2,13 @@
 
 > 黑板 × 工作室 · 老師備課用的線稿生成工具 · 一鍵 A4 列印學習單
 
-> 📌 **目前版本：v0.8.2**
+> 📌 **目前版本：v0.9.0**
 
 🌐 **線上工具**：https://cagoooo.github.io/picture-master/
 
-🎣 **技能下載（SKILL.md，裝進自己的 Gemini，不受每天 3 次限制）**：https://cagoooo.github.io/picture-master/skill/
+🚀 **一鍵加入 Gemini 技能（免下載免上傳，不受每天 3 次限制）**：https://gemini.google.com/customize/skills/d/1Y6RMi3jWTyYHw7pWmR7FhSbVfiLcJ39B?usp=sharing
+
+🎣 **技能教學與範例說法頁**：https://cagoooo.github.io/picture-master/skill/
 
 ![試卷生圖 Studio](og-image.png)
 
@@ -103,6 +105,7 @@ Made with ♡ by [阿凱老師](https://cagoooo.github.io/Akai/) @ 桃園市龍�
 | v0.6+ | Google `gemini-3.1-flash-lite-image` | 繁中標題、對話框正確 ✅（2026-10-22 實測） |
 
 ### 版本歷程
+- **v0.9.0** — Gemini 技能全面升級為「官方一鍵分享超連結」（免下載 ZIP／\SKILL.md\、免手動上傳）：改版 \skill/\ 教學頁與主頁 4 個技能入口（狀態列、Hero 區、關於區、額度用完提示），新增一鍵跳轉與「複製分享連結」鈕、頁底折疊進階備案區，同步更新 FAQPage JSON-LD、\llms.txt\、\sitemap.xml\ 與回歸鎖定測試
 - **v0.8.2** — 技能下載頁電腦端放大：版面 min(1760px, 94vw)、內文隨螢幕放大到約 21px、大標 82px、範例說法四欄；手機小字放大
 - **v0.8.1** — 電腦端善用寬度：版面加寬到 min(1760px, 94vw)、字級改 rem 並隨螢幕放大（1200/1440/1700 斷點）、標題區左右兩欄、最小字 9px→約 14.6px
 - **v0.8.0** — 新增「技能下載」教學頁：整套配圖流程打包成 SKILL.md（由 `node scripts/build-skill.js` 從 app.js 產生），下載後自動開啟 Gemini 技能頁；主頁加入口與次數用完提示

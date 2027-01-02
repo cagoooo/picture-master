@@ -1,8 +1,14 @@
 (() => {
   'use strict';
 
-  const VERSION = 'v0.8.2';
+  const VERSION = 'v0.9.0';
   const DAILY_QUOTA = 3;
+  const GEMINI_SKILL_SHARE_URL = 'https://gemini.google.com/customize/skills/d/1Y6RMi3jWTyYHw7pWmR7FhSbVfiLcJ39B?usp=sharing';
+  function safeSkillUrl(url) {
+    return typeof url === 'string' && url.startsWith('https://gemini.google.com/customize/skills/')
+      ? url
+      : GEMINI_SKILL_SHARE_URL;
+  }
 
   // 模組級狀態 — 放最上面避免 TDZ（refreshPrompt / refreshQuotaUI 等在 init
   // 階段就會跑，引用任何 let X 都會炸 ReferenceError）
@@ -581,17 +587,63 @@
     document.querySelectorAll('.toast').forEach(el => el.remove());
     const t = document.createElement('div');
     t.className = 'toast';
-    t.innerHTML = `<span class="ok">✓</span>${msg}`;
+    const outDelay = Math.max(0.8, (ms - 350) / 1000).toFixed(2);
+    t.style.animation = `toastIn .25s ease-out, toastOut .35s ease-in ${outDelay}s forwards`;
+    t.innerHTML = `<span class="ok">✓</span><span>${msg}</span>`;
     document.body.appendChild(t);
     setTimeout(() => t.remove(), ms);
   }
+
+  // ===== Gemini 技能一鍵分享連結互動（免下載免上傳）=====
+  function copyTextSafe(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(() => legacyCopyText(text));
+    }
+    return legacyCopyText(text);
+  }
+  function legacyCopyText(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } finally { document.body.removeChild(ta); }
+    return ok ? Promise.resolve() : Promise.reject(new Error('copy failed'));
+  }
+  document.querySelectorAll('.js-skill-share').forEach((a) => {
+    a.setAttribute('href', safeSkillUrl(a.getAttribute('href')));
+    a.addEventListener('click', () => {
+      showToast('已開啟 Gemini 技能分享頁：確認右上角帳號 → 按「加入技能」 → 開新對話（勿開 Canvas）打 @ 呼叫', 4800);
+    });
+  });
+  document.querySelectorAll('.js-copy-share').forEach((btn) => {
+    const orig = btn.textContent;
+    let timer = null;
+    btn.addEventListener('click', () => {
+      copyTextSafe(GEMINI_SKILL_SHARE_URL).then(() => {
+        btn.textContent = '✅ 已複製連結';
+        btn.classList.add('copied');
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove('copied');
+        }, 2200);
+        showToast('已複製 Gemini 技能分享連結，可貼到指定 Google 帳號分頁或分享同事 LINE 群', 3600);
+      }).catch(() => {
+        showToast('複製失敗，請直接點「一鍵加入技能」前往分享頁', 3200);
+      });
+    });
+  });
 
   // ===== Quota（以後端為準：每位 Google 使用者每天 3 次，台北午夜重置）=====
   // _serverRemaining 由後端回傳；null = 尚未登入或還沒查到
   let _serverRemaining = null;
   let _authUser = null;   // 目前登入的 Google 使用者（非匿名）
   const LOGIN_GATE_MSG = '🔒 請先用 Google 帳號登入才能使用（每人每天 3 次）';
-  const QUOTA_EXHAUSTED_MSG = '今天的 3 次已用完，明天（台北時間午夜後）再來';
+  const QUOTA_EXHAUSTED_MSG = '今天的 3 次已用完，可點下方「一鍵加入 Gemini 技能」免下載繼續畫，或明天（台北時間午夜後）再來';
   function isLoggedIn() {
     return !!(_authUser && !_authUser.isAnonymous);
   }

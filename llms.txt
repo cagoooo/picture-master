@@ -3,6 +3,8 @@
 > 專為國小老師出段考卷與學習單設計的 AI 黑白線稿插圖工具，油印影印清晰不糊黑。
 
 - 正式網址：https://cagoooo.github.io/picture-master/
+- Gemini 技能教學頁：https://cagoooo.github.io/picture-master/skill/
+- Gemini 技能一鍵分享超連結：https://gemini.google.com/customize/skills/d/1Y6RMi3jWTyYHw7pWmR7FhSbVfiLcJ39B?usp=sharing
 - 作者：阿凱老師（桃園市龍潭區石門國民小學，https://cagoooo.github.io/Akai/ ）
 - Akai 站內介紹：https://cagoooo.github.io/Akai/tool/99/
 - 教學情境長文：https://cagoooo.github.io/Akai/blog/exam-illustration-99-ai-line-art-studio/
@@ -11,6 +13,7 @@
 - 純黑白乾淨線稿風格，專為考卷影印優化
 - 適用國語看圖寫作、數學應用題、自然實驗示意圖
 - 下載圖片即可插入 Word 或搭配 #116 考卷排版工具
+- 支援 Google Gemini 技能一鍵分享超連結（免下載檔案、免手動上傳，10 秒加入自己的 Gemini，不受每日 3 次限制）
 
 ## 常見問題
 ### 試卷生圖 Studio 專門解決國小老師出考卷的什麼痛點？
@@ -24,3 +27,6 @@
 
 ### 使用試卷生圖 Studio 需要自備什麼？
 打開瀏覽器即可試用介面與風格選擇，實際 AI 生圖會依頁面指示透過登入或安全代理呼叫模型，不蒐集學生個資。
+
+### 每天 3 次生圖不夠用怎麼辦？可以一鍵加入自己的 Gemini 技能嗎？
+可以！點選頁面上的 Gemini 技能一鍵分享超連結（https://gemini.google.com/customize/skills/d/1Y6RMi3jWTyYHw7pWmR7FhSbVfiLcJ39B?usp=sharing），免下載檔案、免手動上傳，10 秒即可將整套配圖規則加入自己的 Gemini 技能，之後開新對話打 @ 呼叫就能用自己帳號的額度畫圖；也可到技能教學頁（https://cagoooo.github.io/picture-master/skill/）查看三步驟與範例說法。
