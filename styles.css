@@ -397,7 +397,7 @@ body::before{
 }
 
 /* Turnstile widget container */
-#turnstile-wrap{margin-top:18px;display:none}
+#turnstile-wrap{margin-top:18px;display:none;max-width:100%;overflow:hidden}
 #turnstile-wrap.show{display:block}
 
 .cta{
@@ -1312,8 +1312,8 @@ body::before{
   .hero{padding:32px 20px 18px}
   .hero h1{font-size:2.375rem}
   .hero h1 em{font-size:2.75rem}
-  .studio{padding:12px 16px 24px;gap:18px}
-  .board{padding:24px 22px 26px;min-height:auto}
+  .studio{padding:12px 12px 24px;gap:18px}
+  .board{padding:20px 14px 22px;min-height:auto}
   .fields{grid-template-columns:1fr;gap:16px}
   .field.full{grid-column:span 1}
   .paper{padding:24px 22px 22px}
